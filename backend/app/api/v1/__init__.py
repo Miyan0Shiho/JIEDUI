@@ -1,0 +1,3 @@
+"""
+iAnctChinese API v1版本模块初始化文件
+"""
