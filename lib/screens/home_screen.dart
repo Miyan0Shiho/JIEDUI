@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'auto_segment_screen.dart';
 import 'manual_annotation_screen.dart';
-import 'knowledge_graph_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -81,15 +80,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.pop(context);
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.account_tree, color: Color(0xFFDAA520)),
-                title: const Text('知识图谱'),
-                selected: _selectedIndex == 3,
-                onTap: () {
-                  setState(() => _selectedIndex = 3);
-                  Navigator.pop(context);
-                },
-              ),
             ],
           ),
         ),
@@ -100,7 +90,6 @@ class _HomeScreenState extends State<HomeScreen> {
           _HomeContent(),
           AutoSegmentScreen(),
           ManualAnnotationScreen(),
-          KnowledgeGraphScreen(),
         ],
       ),
     );
@@ -142,9 +131,25 @@ class _HomeContent extends StatelessWidget {
             ),
             SizedBox(height: 15),
             Text(
-              '• 自动分词：基于规则、jieba 和大模型的智能分词\n'
-              '• 手动标注：可视化标注界面，支持多种标注类型\n'
-              '• 知识图谱：实体关系抽取和图谱可视化展示',
+              '• 自动分词：基于预训练模型的中文分词',
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.6,
+                letterSpacing: 0.5,
+                color: Color(0xFF666666),
+              ),
+            ),
+            Text(
+              '• 手动标注：人工校对分词结果',
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.6,
+                letterSpacing: 0.5,
+                color: Color(0xFF666666),
+              ),
+            ),
+            Text(
+              '• 大模型标注：利用大语言模型进行文本处理',
               style: TextStyle(
                 fontSize: 16,
                 height: 1.6,
@@ -194,8 +199,7 @@ class _HomeContent extends StatelessWidget {
               '• 多种分词算法：规则、jieba 和大模型分词\n'
               '• 可视化标注界面：直观易用的手动标注工具\n'
               '• 灵活的标注类型：支持词性标注和命名实体识别\n'
-              '• 结果导出功能：支持 JSON 格式导出标注结果\n'
-              '• 知识图谱构建：实体关系抽取和图谱可视化',
+              '• 结果导出功能：支持 JSON 格式导出标注结果',
               style: TextStyle(
                 fontSize: 16,
                 height: 1.6,
