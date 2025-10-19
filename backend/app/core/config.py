@@ -3,27 +3,33 @@ iAnctChinese 配置管理模块
 """
 
 import os
+import logging
 from typing import List
 
+# 配置日志
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+
 class Settings:
-    # 项目基本信息
     PROJECT_NAME: str = "iAnctChinese"
     PROJECT_VERSION: str = "1.0.0"
     PROJECT_DESCRIPTION: str = "基于大语言模型的古汉语自动标注平台"
-    
-    # 数据库配置
-    MONGODB_URL: str = os.getenv("MONGODB_URL", "mongodb://localhost:27017/iAnctChinese")
+
+    MONGODB_URL: str = os.getenv(
+        "MONGODB_URL", "mongodb://localhost:27017/iAnctChinese"
+    )
     NEO4J_URL: str = os.getenv("NEO4J_URL", "bolt://localhost:7687")
     NEO4J_USERNAME: str = os.getenv("NEO4J_USERNAME", "neo4j")
     NEO4J_PASSWORD: str = os.getenv("NEO4J_PASSWORD", "password")
-    
-    # Ollama 配置
+
     OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    
-    # API 配置
+
     API_V1_STR: str = "/api/v1"
-    
-    # 允许的源（CORS）
+
     BACKEND_CORS_ORIGINS: List[str] = [
         "http://localhost",
         "http://localhost:3000",
@@ -31,5 +37,5 @@ class Settings:
         "http://localhost:8080",
     ]
 
-# 创建配置实例
+
 settings = Settings()

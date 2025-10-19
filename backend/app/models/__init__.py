@@ -1,3 +1,3 @@
 """
-iAnctChinese 数据模型模块初始化文件
+iAnctChinese 数据模型包初始化文件
 """

@@ -1,3 +1,3 @@
 """
-iAnctChinese API v1版本模块初始化文件
+iAnctChinese API v1 版本模块初始化文件
 """

@@ -8,26 +8,21 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'iAnctChinese 古汉语大模型自动标注平台',
       theme: ThemeData(
-        // 使用浅米色作为主背景色
         scaffoldBackgroundColor: const Color(0xFFF5F5DC),
-        // 设置主色调为浅米色
         primaryColor: const Color(0xFFF5F5DC),
-        // 设置辅助色
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF8B0000), // 暗红色作为种子色
-          primary: const Color(0xFFF5F5DC), // 浅米色
-          secondary: const Color(0xFF006400), // 墨绿色
-          tertiary: const Color(0xFFDAA520), // 金色
+          seedColor: const Color(0xFF8B0000),
+          primary: const Color(0xFFF5F5DC),
+          secondary: const Color(0xFF006400),
+          tertiary: const Color(0xFFDAA520),
         ),
-        // 设置导航栏样式
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF8B0000), // 暗红色
+          backgroundColor: Color(0xFF8B0000),
           foregroundColor: Colors.white,
           titleTextStyle: TextStyle(
             fontSize: 22,
@@ -37,11 +32,10 @@ class MyApp extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        // 设置按钮主题
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF8B0000), // 暗红色背景
-            foregroundColor: Colors.white, // 白色文字
+            backgroundColor: const Color(0xFF8B0000),
+            foregroundColor: Colors.white,
             textStyle: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -51,7 +45,6 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
-        // 设置文本主题
         textTheme: const TextTheme(
           headlineLarge: TextStyle(
             fontSize: 24,

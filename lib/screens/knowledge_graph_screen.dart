@@ -11,17 +11,15 @@ class _KnowledgeGraphScreenState extends State<KnowledgeGraphScreen> {
   bool _isGraphVisible = false;
 
   void _generateKnowledgeGraph() {
-    // 这里将实现调用后端知识图谱API的逻辑
-    setState(() {
-      _isGraphVisible = true;
-    });
+    setState(() => _isGraphVisible = true);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5DC), // 浅米色背景
+      backgroundColor: const Color(0xFFF5F5DC),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -71,41 +69,40 @@ class _KnowledgeGraphScreenState extends State<KnowledgeGraphScreen> {
                 color: Colors.white,
               ),
               child: _isGraphVisible
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.account_tree,
-                            size: 100,
-                            color: Color(0xFF006400), // 墨绿色
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(
+                          Icons.account_tree,
+                          size: 100,
+                          color: Color(0xFF006400),
+                        ),
+                        SizedBox(height: 20),
+                        Text(
+                          '知识图谱可视化展示',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF333333),
                           ),
-                          const SizedBox(height: 20),
-                          const Text(
-                            '知识图谱可视化展示',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF333333),
-                            ),
+                        ),
+                        SizedBox(height: 10),
+                        Text(
+                          '• 实体关系抽取\n'
+                          '• 知识图谱构建\n'
+                          '• 图谱可视化展示',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.6,
+                            color: Color(0xFF666666),
                           ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            '• 实体关系抽取\n'
-                            '• 知识图谱构建\n'
-                            '• 图谱可视化展示',
-                            style: TextStyle(
-                              fontSize: 16,
-                              height: 1.6,
-                              color: Color(0xFF666666),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     )
                   : const Center(
                       child: Text(
-                        '点击"生成知识图谱"按钮查看可视化结果',
+                        '点击“生成知识图谱”按钮查看可视化结果',
                         style: TextStyle(
                           fontSize: 16,
                           height: 1.6,

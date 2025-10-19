@@ -20,7 +20,6 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
   int _selectedStart = -1;
   int _selectedEnd = -1;
   String _customTag = '';
-  String _selectedText = '';
 
   @override
   void initState() {
@@ -29,9 +28,6 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
     if (widget.autoSegmentResult != null && widget.autoSegmentResult!.isNotEmpty) {
       _initializeWithAutoSegmentResult();
     }
-    
-    // 添加文本选择监听器
-    _textController.addListener(_onTextChanged);
   }
 
   // 初始化文本为自动分词结果，用多个空格分割
@@ -41,37 +37,27 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
     _textController.text = segmentedText;
   }
 
-  // 文本变化监听器
-  void _onTextChanged() {
-    // 获取当前文本选择
-    final selection = _textController.selection;
-    if (selection.isValid && selection.start != selection.end) {
-      // 有文本被选中
-      final selectedText = _textController.text.substring(selection.start, selection.end);
-      if (mounted) {  // 确保widget仍然挂载
-        setState(() {
-          _selectedStart = selection.start;
-          _selectedEnd = selection.end;
-          _selectedText = selectedText;
-        });
-      }
-    } else {
-      // 没有文本被选中
-      if (mounted) {  // 确保widget仍然挂载
-        setState(() {
-          _selectedStart = -1;
-          _selectedEnd = -1;
-          _selectedText = '';
-        });
-      }
-    }
-  }
-
   @override
   void dispose() {
-    _textController.removeListener(_onTextChanged);
     _textController.dispose();
     super.dispose();
+  }
+
+  void _handleTextSelection() {
+    // 获取文本选择范围
+    final textSelection = _textController.selection;
+    if (textSelection.isValid && textSelection.start != textSelection.end) {
+      setState(() {
+        _selectedStart = textSelection.start;
+        _selectedEnd = textSelection.end;
+      });
+    } else {
+      // 如果没有选择文本，重置选择状态
+      setState(() {
+        _selectedStart = -1;
+        _selectedEnd = -1;
+      });
+    }
   }
 
   void _addAnnotation(String type, String tag) {
@@ -80,14 +66,13 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
         _annotations.add({
           'start': _selectedStart,
           'end': _selectedEnd,
-          'content': _selectedText,
+          'content': _textController.text.substring(_selectedStart, _selectedEnd),
           'type': type,
           'tag': tag,
         });
         // 添加标注后清除选择状态
         _selectedStart = -1;
         _selectedEnd = -1;
-        _selectedText = '';
         // 清除文本选择
         _textController.selection = const TextSelection.collapsed(offset: -1);
       });
@@ -100,14 +85,13 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
         _annotations.add({
           'start': _selectedStart,
           'end': _selectedEnd,
-          'content': _selectedText,
+          'content': _textController.text.substring(_selectedStart, _selectedEnd),
           'type': 'Custom',
           'tag': _customTag,
         });
         // 添加标注后清除选择状态
         _selectedStart = -1;
         _selectedEnd = -1;
-        _selectedText = '';
         _customTag = '';
         // 清除文本选择
         _textController.selection = const TextSelection.collapsed(offset: -1);
@@ -142,26 +126,17 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
       // 将数据转换为JSON字符串
       final jsonString = const JsonEncoder.withIndent('  ').convert(exportData);
 
-      // 让用户选择保存位置
-      final savePath = await FilePicker.platform.saveFile(
-        dialogTitle: '请选择保存位置:',
-        fileName: 'annotations_${DateTime.now().millisecondsSinceEpoch}.json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-      );
-
-      // 如果用户取消了选择，直接返回
-      if (savePath == null) {
-        return;
-      }
+      // 获取文档目录
+      final directory = await getApplicationDocumentsDirectory();
+      final filePath = '${directory.path}/annotations_${DateTime.now().millisecondsSinceEpoch}.json';
 
       // 写入文件
-      final file = File(savePath);
+      final file = File(filePath);
       await file.writeAsString(jsonString);
 
       // 显示成功消息
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('标注结果已导出到: $savePath')),
+        SnackBar(content: Text('标注结果已导出到: $filePath')),
       );
     } catch (e) {
       // 显示错误消息
@@ -227,6 +202,13 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
               maxLines: 5,
               // 启用文本选择
               enableInteractiveSelection: true,
+              // 启用选择处理
+              onTap: _handleTextSelection,
+              // 监听选择变化
+              onChanged: (text) {
+                // 当文本变化时，检查选择状态
+                _handleTextSelection();
+              },
               decoration: const InputDecoration(
                 labelText: '请输入要标注的文本',
                 labelStyle: TextStyle(color: Color(0xFF666666)),
@@ -244,46 +226,24 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
             ),
             const SizedBox(height: 10),
             // 显示当前选择的文本信息
-            if (_selectedText.isNotEmpty)
+            if (_selectedStart >= 0 && _selectedEnd > _selectedStart)
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.blue.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue, width: 2),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: Colors.blue),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      '当前选中的文本：',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '[$_selectedText]',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        color: Colors.blue,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '字符数: ${_selectedText.length}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  '已选择: "${_textController.text.substring(_selectedStart, _selectedEnd)}" '
+                  '(${_selectedEnd - _selectedStart} 个字符)',
+                  style: const TextStyle(
+                    color: Colors.blue,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
             const Text(
               '预定义标签：',
               style: TextStyle(

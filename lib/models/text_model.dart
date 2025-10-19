@@ -1,6 +1,6 @@
-// 文本模型类，用于处理文本数据
-// 实现了文本的创建、读取、更新和删除操作
-// 2025-1-15 23:12:41 [Trae] 创建了文本模型类
+/// 文本模型类，用于处理文本数据
+/// 实现了文本的创建、读取、更新和删除操作
+/// 2025-1-15 23:12:41 [Trae] 创建了文本模型类
 
 class TextModel {
   final String? id;
@@ -18,7 +18,6 @@ class TextModel {
   })  : createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now();
 
-  // 从JSON创建TextModel实例
   factory TextModel.fromJson(Map<String, dynamic> json) {
     return TextModel(
       id: json['_id'] as String?,
@@ -29,7 +28,6 @@ class TextModel {
     );
   }
 
-  // 将TextModel实例转换为JSON
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
@@ -40,7 +38,6 @@ class TextModel {
     };
   }
 
-  // 更新文本内容
   TextModel copyWith({
     String? id,
     String? title,

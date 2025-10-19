@@ -1,3 +1,3 @@
 """
-iAnctChinese 后端核心模块初始化文件
+iAnctChinese 核心配置模块初始化文件
 """

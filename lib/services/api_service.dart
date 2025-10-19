@@ -1,17 +1,12 @@
-// API服务类，用于处理与后端的通信
-// 实现了文本的创建、读取、更新和删除操作
-// 2025-1-15 23:12:41 [Trae] 创建了API服务类
-// 2025-1-16 10:30:00 [Trae] 添加了分词API相关方法
-
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../models/text_model.dart';
 
 class ApiService {
-  // 后端API的基础URL
   static const String _baseUrl = 'http://127.0.0.1:8000/api/v1';
 
-  // 创建文本
   static Future<TextModel?> createText(TextModel text) async {
     try {
       final response = await http.post(
@@ -33,11 +28,9 @@ class ApiService {
     }
   }
 
-  // 获取文本列表
   static Future<List<TextModel>> getTexts() async {
     try {
       final response = await http.get(Uri.parse('$_baseUrl/texts'));
-
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
         return data.map((json) => TextModel.fromJson(json)).toList();
@@ -51,11 +44,9 @@ class ApiService {
     }
   }
 
-  // 获取文本详情
   static Future<TextModel?> getText(String id) async {
     try {
       final response = await http.get(Uri.parse('$_baseUrl/texts/$id'));
-
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = jsonDecode(response.body);
         return TextModel.fromJson(data);
@@ -69,7 +60,6 @@ class ApiService {
     }
   }
 
-  // 更新文本
   static Future<TextModel?> updateText(TextModel text) async {
     try {
       final response = await http.put(
@@ -91,11 +81,9 @@ class ApiService {
     }
   }
 
-  // 删除文本
   static Future<bool> deleteText(String id) async {
     try {
       final response = await http.delete(Uri.parse('$_baseUrl/texts/$id'));
-
       if (response.statusCode == 200) {
         return true;
       } else {
@@ -108,7 +96,6 @@ class ApiService {
     }
   }
 
-  // 执行自动分词
   static Future<Map<String, dynamic>?> performSegmentation({
     required String textId,
     required String text,
@@ -128,8 +115,7 @@ class ApiService {
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
-        return data;
+        return jsonDecode(response.body) as Map<String, dynamic>;
       } else {
         print('执行分词失败: ${response.statusCode}');
         return null;
@@ -140,24 +126,33 @@ class ApiService {
     }
   }
 
-  // 执行自动分词（通过文本内容）
   static Future<Map<String, dynamic>?> autoSegmentation({
     required String textId,
     required String text,
     String method = 'jieba',
   }) async {
     try {
+      // 根据前端界面的选项映射到后端API支持的方法
+      String methodToSend = method;
+      if (method == 'rule') {
+        methodToSend = 'rule_based';
+      } else if (method == 'model') {
+        methodToSend = 'model';
+      } else if (method == 'jieba') {
+        methodToSend = 'jieba';
+      }
+
       final response = await http.post(
-        Uri.parse('$_baseUrl/segmentation/auto/$textId?method=$method'),
+        Uri.parse('$_baseUrl/segmentation/auto/$textId?method=$methodToSend'),
         headers: {'Content-Type': 'text/plain'},
         body: text,
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
-        return data;
+        return jsonDecode(response.body) as Map<String, dynamic>;
       } else {
         print('执行自动分词失败: ${response.statusCode}');
+        print('响应内容: ${response.body}');
         return null;
       }
     } catch (e) {

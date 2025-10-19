@@ -1,0 +1,8 @@
+# iAnctChinese 后端测试依赖
+# 2025-1-15 23:12:41 [Trae] 创建测试依赖文件
+
+pytest>=7.0.0
+pytest-cov>=4.0.0
+pytest-asyncio>=0.20.0
+httpx>=0.23.0
+requests>=2.28.0

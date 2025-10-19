@@ -1,79 +1,47 @@
 # iAnctChinese 古汉语大模型自动标注平台
 
-这是一个基于大语言模型的古汉语自动标注平台，旨在为古汉语文本处理提供智能化解决方案。
+iAnctChinese 是一个集成 Flutter 前端与 FastAPI 后端的古汉语文本标注平台，提供自动分词、手动标注以及知识图谱展示等能力。项目已接入 Qwen3-0.6B 大语言模型，用于增强分词效果。
 
-## 项目结构
+## 目录结构
 
 ```
-iAnctChinese/
-├── lib/                      # Flutter前端应用
-│   ├── main.dart             # 应用入口点
-│   ├── models/               # 数据模型
-│   ├── screens/              # 页面组件
-│   ├── services/             # API服务
-│   ├── providers/            # 状态管理
-│   ├── widgets/              # 自定义组件
-│   └── utils/                # 工具类
-├── backend/                  # Python后端服务
-├── model/                    # 大模型服务（Ollama）
-├── database/                 # 数据库设计
-├── testing/                  # 测试框架
-├── deployment/               # 部署配置
-└── docs/                     # 项目文档
+.
+├── lib/                 # Flutter 前端代码
+│   ├── main.dart        # 应用入口
+│   ├── models/          # 前端数据模型
+│   ├── screens/         # 各业务页面
+│   └── services/        # API 调用封装
+├── backend/             # FastAPI 后端
+│   ├── app/             # 后端源码
+│   ├── model/           # Qwen 模型权重默认位置
+│   └── tests/           # 测试用例占位（待完善）
+├── pubspec.yaml         # Flutter 依赖清单
+└── README.md
 ```
 
-## 技术栈
-
-- 前端：Flutter (跨平台移动应用开发框架)
-- 后端：Python + FastAPI (高性能Web框架)
-- 模型服务：Ollama (大语言模型部署工具)
-- 数据库：MongoDB (文档数据库) + Neo4j (图数据库)
-- 测试框架：Pytest (Python测试框架)
-- 部署：Docker + Docker Compose
-
-## 前端开发进度
-
-### 已完成
-- [x] 主题和颜色方案设置
-- [x] 响应式设计，包含侧边栏导航
-- [x] 删除底部AppBar
-- [x] 删除文本输入界面
-- [x] 主页屏幕
-- [x] 自动分词屏幕
-- [x] 手动标注屏幕
-- [x] 知识图谱屏幕
-- [x] 数据模型类
-- [x] API服务类
-- [x] 依赖管理和代码分析
-- [x] 应用成功运行在macOS上
-
-### 待完成
-- [ ] 状态管理（Provider）
-- [ ] 自定义组件
-- [ ] 工具类
-- [ ] 单元测试
-- [ ] 集成测试
-
-## 快速开始
+## 运行说明
+自行下载模型放入该路径，例如qwen3-0.6b
+backend\model\qwen3-0.6b
+### 后端
+```powershell
+cd D:\JIEDUI\backend
+python -m uvicorn app.main:app --reload
+```
 
 ### 前端
-```bash
+```powershell
+cd D:\JIEDUI
 flutter pub get
-flutter run -d macos
+flutter run -d windows
 ```
 
-### 后端
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+## 功能概览
+- **自动分词**：支持规则分词、jieba 分词以及基于 Qwen3-0.6B 的大模型分词。
+- **手动标注**：支持对分词结果进行词性、实体以及自定义标签标注，并导出 JSON。
+- **知识图谱**：提供知识图谱生成的界面占位，后续可扩展调用真实服务。
 
-### 模型服务
-需要安装并运行Ollama，然后加载适合古汉语处理的大模型。
-
-## 开发规范
-
-- 代码风格遵循Google Python Style Guide和阿里巴巴Java开发手册
-- 所有功能都需要有对应的测试用例
-- 使用Docker进行容器化部署
+## 后续工作
+- [ ] 完善状态管理与公共组件
+- [ ] 结合真实数据库替换当前的内存存储
+- [ ] 丰富自动化测试用例
+- [ ] 接入真实的知识图谱推理服务
