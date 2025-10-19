@@ -28,6 +28,9 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
     if (widget.autoSegmentResult != null && widget.autoSegmentResult!.isNotEmpty) {
       _initializeWithAutoSegmentResult();
     }
+    
+    // 添加监听器来监听文本选择的变化
+    _textController.addListener(_handleTextSelection);
   }
 
   // 初始化文本为自动分词结果，用多个空格分割
@@ -39,24 +42,30 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
 
   @override
   void dispose() {
+    _textController.removeListener(_handleTextSelection);
     _textController.dispose();
     super.dispose();
   }
 
   void _handleTextSelection() {
-    // 获取文本选择范围
+    // 获取TextField的文本选择范围
     final textSelection = _textController.selection;
     if (textSelection.isValid && textSelection.start != textSelection.end) {
-      setState(() {
-        _selectedStart = textSelection.start;
-        _selectedEnd = textSelection.end;
-      });
+      // 只有当选择发生变化时才更新状态
+      if (_selectedStart != textSelection.start || _selectedEnd != textSelection.end) {
+        setState(() {
+          _selectedStart = textSelection.start;
+          _selectedEnd = textSelection.end;
+        });
+      }
     } else {
       // 如果没有选择文本，重置选择状态
-      setState(() {
-        _selectedStart = -1;
-        _selectedEnd = -1;
-      });
+      if (_selectedStart != -1 || _selectedEnd != -1) {
+        setState(() {
+          _selectedStart = -1;
+          _selectedEnd = -1;
+        });
+      }
     }
   }
 
@@ -199,16 +208,9 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
             // 使用TextField显示自动分词结果，支持文本选择
             TextField(
               controller: _textController,
-              maxLines: 5,
+              maxLines: 8,
               // 启用文本选择
               enableInteractiveSelection: true,
-              // 启用选择处理
-              onTap: _handleTextSelection,
-              // 监听选择变化
-              onChanged: (text) {
-                // 当文本变化时，检查选择状态
-                _handleTextSelection();
-              },
               decoration: const InputDecoration(
                 labelText: '请输入要标注的文本',
                 labelStyle: TextStyle(color: Color(0xFF666666)),

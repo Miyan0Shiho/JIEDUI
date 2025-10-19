@@ -12,7 +12,7 @@ from typing import List, Optional
 
 import jieba
 
-from app.schemas.segment import Segment, SegmentCreate, SegmentUpdate
+from schemas.segment import Segment, SegmentCreate, SegmentUpdate
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import List, Optional
 
-from app.core.config import logger
+from core.config import logger
 
 
 class SegmentationService:

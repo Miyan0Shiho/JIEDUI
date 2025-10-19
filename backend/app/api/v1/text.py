@@ -6,8 +6,8 @@ from typing import List
 
 from fastapi import APIRouter, HTTPException
 
-from app.schemas.text import Text, TextCreate, TextUpdate
-from app.services.text_service import TextService
+from schemas.text import Text, TextCreate, TextUpdate
+from services.text_service import TextService
 
 router = APIRouter()
 

@@ -5,7 +5,7 @@ iAnctChinese 标注服务
 import uuid
 from datetime import datetime
 
-from app.schemas.annotation import Annotation, AnnotationCreate, AnnotationUpdate
+from schemas.annotation import Annotation, AnnotationCreate, AnnotationUpdate
 
 
 class AnnotationService:

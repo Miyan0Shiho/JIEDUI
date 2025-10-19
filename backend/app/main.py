@@ -6,7 +6,7 @@ iAnctChinese 后端应用入口文件
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import annotation, segmentation, text
+from api.v1 import annotation, segmentation, text
 
 app = FastAPI(
     title="iAnctChinese API",

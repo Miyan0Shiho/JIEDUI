@@ -6,8 +6,8 @@ from typing import List
 
 from fastapi import APIRouter, Body, HTTPException, Query
 
-from app.schemas.segment import Segment, SegmentCreate, SegmentUpdate
-from app.services.segmentation_service import (
+from schemas.segment import Segment, SegmentCreate, SegmentUpdate
+from services.segmentation_service import (
     SegmentationService,
     RuleBasedSegmenter,
     JiebaSegmenter,

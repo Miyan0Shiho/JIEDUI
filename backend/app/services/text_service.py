@@ -5,7 +5,7 @@ iAnctChinese 文本服务
 import uuid
 from datetime import datetime
 
-from app.schemas.text import Text, TextCreate, TextUpdate
+from schemas.text import Text, TextCreate, TextUpdate
 
 
 class TextService:

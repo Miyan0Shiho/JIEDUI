@@ -6,8 +6,8 @@ from typing import List
 
 from fastapi import APIRouter, HTTPException
 
-from app.schemas.annotation import Annotation, AnnotationCreate, AnnotationUpdate
-from app.services.annotation_service import AnnotationService
+from schemas.annotation import Annotation, AnnotationCreate, AnnotationUpdate
+from services.annotation_service import AnnotationService
 
 router = APIRouter()
 

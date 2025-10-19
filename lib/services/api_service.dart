@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '../models/text_model.dart';
 
 class ApiService {
-  static const String _baseUrl = 'http://127.0.0.1:8000/api/v1';
+  static const String _baseUrl = 'http://10.234.100.209:8000/api/v1';
 
   static Future<TextModel?> createText(TextModel text) async {
     try {
