@@ -4,6 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 
+// 导入API服务
+import '../services/api_service.dart';
+
 class ManualAnnotationScreen extends StatefulWidget {
   // 添加一个构造函数参数，用于接收自动分词结果
   final List<String>? autoSegmentResult;
@@ -125,6 +128,9 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
     }
 
     try {
+      // 添加调试信息，显示当前API基础URL
+      print('当前API基础URL: ${ApiService.baseUrl}');
+      
       // 构建导出数据
       final exportData = {
         'text': _textController.text,
@@ -148,6 +154,8 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
         SnackBar(content: Text('标注结果已导出到: $filePath')),
       );
     } catch (e) {
+      // 添加更详细的错误信息
+      print('导出过程中发生错误: $e');
       // 显示错误消息
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('导出失败: $e')),

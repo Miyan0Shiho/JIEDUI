@@ -3,9 +3,13 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/text_model.dart';
+import '../config/environment_config.dart';
 
 class ApiService {
-  static const String _baseUrl = 'http://10.234.100.209:8000/api/v1';
+  static final String _baseUrl = EnvironmentConfig.apiBaseUrl;
+
+  // 添加一个方法来获取当前的API基础URL，用于调试
+  static String get baseUrl => _baseUrl;
 
   static Future<TextModel?> createText(TextModel text) async {
     try {

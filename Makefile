@@ -8,6 +8,7 @@ FRONTEND_DIR := $(PROJECT_DIR)
 TESTING_DIR := $(BACKEND_DIR)/testing
 SCRIPTS_DIR := $(PROJECT_DIR)/scripts
 REPORTS_DIR := $(PROJECT_DIR)/reports
+MODEL_DIR := $(BACKEND_DIR)/model
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -29,10 +30,14 @@ help:
 	@echo "  test-unit        - 运行后端单元测试"
 	@echo "  test-api         - 运行后端API测试"
 	@echo "  test-integration - 运行后端集成测试"
+	@echo "  test-segmentation - 测试分词功能"
 	@echo "  coverage         - 生成测试覆盖率报告"
 	@echo "  clean            - 清理测试缓存和报告"
 	@echo "  report           - 生成测试报告"
 	@echo "  run              - 运行开发服务器"
+	@echo "  run-flutter-mobile - 在移动设备上运行Flutter应用"
+	@echo "  setup-gitignore  - 确保模型目录被Git忽略"
+	@echo "  get-ip           - 获取开发机器IP地址"
 
 # 安装项目依赖
 .PHONY: install
@@ -44,6 +49,9 @@ install:
 	cd $(TESTING_DIR) && pip install -r requirements.txt
 	# 安装Flutter依赖
 	cd $(FRONTEND_DIR) && flutter pub get
+	# 下载Qwen模型权重
+	@echo "正在下载Qwen模型权重..."
+	cd $(PROJECT_DIR) && python3 download_model_weights.py
 	@echo "项目依赖安装完成!"
 
 # 运行所有测试
@@ -81,6 +89,12 @@ test-integration:
 	@echo "正在运行后端集成测试..."
 	cd $(TESTING_DIR) && python -m pytest . -m integration -v
 
+# 测试分词功能
+.PHONY: test-segmentation
+test-segmentation:
+	@echo "正在测试分词功能..."
+	cd $(PROJECT_DIR) && python3 test_qwen_segmenter.py
+
 # 生成测试覆盖率报告
 .PHONY: coverage
 coverage:
@@ -109,4 +123,31 @@ report:
 .PHONY: run
 run:
 	@echo "正在启动开发服务器..."
-	cd $(BACKEND_DIR) && python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+	cd $(PROJECT_DIR) && ./scripts/start_backend.sh
+
+# 确保模型目录被Git忽略
+.PHONY: setup-gitignore
+setup-gitignore:
+	@echo "确保模型目录被Git忽略..."
+	@if [ ! -f .gitignore ]; then touch .gitignore; fi
+	@grep -q "^backend/model" .gitignore || echo "backend/model/" >> .gitignore
+	@grep -q "^backend/model/qwen3-0.6b" .gitignore || echo "backend/model/qwen3-0.6b/" >> .gitignore
+	@echo "Git忽略规则已更新"
+
+# 获取开发机器IP地址
+.PHONY: get-ip
+get-ip:
+	@echo "开发机器IP地址:"
+	@if command -v ip >/dev/null 2>&1; then \
+		ip addr show | grep 'inet ' | grep -v '127.0.0.1' | awk '{print $$2}' | cut -d'/' -f1 | head -n 1; \
+	elif command -v ifconfig >/dev/null 2>&1; then \
+		ifconfig | grep 'inet ' | grep -v '127.0.0.1' | awk '{print $$2}' | head -n 1; \
+	else \
+		echo "无法获取IP地址"; \
+	fi
+
+# 在移动设备上运行Flutter应用
+.PHONY: run-flutter-mobile
+run-flutter-mobile:
+	@echo "正在移动设备上运行Flutter应用..."
+	cd $(PROJECT_DIR) && ./scripts/run_flutter_mobile.sh

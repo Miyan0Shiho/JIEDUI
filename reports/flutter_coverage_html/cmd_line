@@ -1,0 +1,1 @@
+genhtml coverage/lcov.info -o /Users/liuminxuan/Desktop/projects/JIEDUI/reports/flutter_coverage_html
