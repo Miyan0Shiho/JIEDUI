@@ -122,6 +122,10 @@ class OllamaSegmenter:
         self.temperature = temperature
 
     def _ensure_client(self):
+        # 调试日志
+        print(f"[DEBUG] QwenSegmenter初始化: model_path={model_path}")
+        print(f"[DEBUG] QwenSegmenter模型路径: {self.model_path}")
+        print(f"[DEBUG] QwenSegmenter模型路径是否存在: {self.model_path.exists()}")
         if self._client is not None:
             return self._client
 
@@ -230,11 +234,18 @@ class QwenSegmenter:
         self._pipeline = None
         self.max_new_tokens = max_new_tokens
         self.temperature = temperature
-        backend_root = Path(__file__).resolve().parents[2]
-        default_path = backend_root / "model" / "qwen3-0.6b"
-        self.model_path = Path(
-            model_path or os.getenv("QWEN_MODEL_PATH", str(default_path))
-        )
+        # 使用更安全的路径处理方式
+        if model_path:
+            self.model_path = Path(model_path)
+        else:
+            qwen_model_path = os.getenv("QWEN_MODEL_PATH")
+            if qwen_model_path:
+                self.model_path = Path(qwen_model_path)
+            else:
+                # 修复模型路径计算逻辑，正确指向项目根目录下的backend/model目录
+                project_root = Path(__file__).resolve().parent.parent.parent.parent  # app/services/ -> project_root/
+                default_path = project_root / "backend" / "model" / "qwen3-0.6b"
+                self.model_path = default_path.absolute()
         self.device = os.getenv("QWEN_DEVICE", "auto")
 
     def _ensure_pipeline(self):

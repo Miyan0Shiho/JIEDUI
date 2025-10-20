@@ -44,9 +44,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Ignore model files
-model/
-backend/model/
+# Model files
+/model/
+/backend/model/
 *.safetensors
 *.bin
 *.pt

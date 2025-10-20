@@ -16,6 +16,7 @@ class SegmentBase(BaseModel):
 
 
 class SegmentCreate(SegmentBase):
+    text: str
     segments: List[str]
 
 

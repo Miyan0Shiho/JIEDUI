@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+import '../models/text_model.dart';
 import '../services/api_service.dart';
 import 'manual_annotation_screen.dart';
 
@@ -32,6 +36,9 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
     setState(() => _isLoading = true);
 
     try {
+      // 添加调试信息，显示当前API基础URL
+      print('当前API基础URL: ${ApiService.baseUrl}');
+      
       String methodToSend;
       if (_selectedMethod == 'model') {
         methodToSend = 'model';
@@ -57,6 +64,8 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
         });
       }
     } catch (e) {
+      // 添加更详细的错误信息
+      print('分词过程中发生错误: $e');
       setState(() {
         _segmentResult = ['发生错误: $e'];
         _isLoading = false;
