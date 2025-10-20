@@ -43,3 +43,66 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Ignore model files
+model/
+backend/model/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.h5
+*.onnx
+
+# Ignore reports and coverage files
+reports/
+backend/reports/
+coverage/
+backend/coverage/
+*.coverage
+
+# Ignore build artifacts
+build/
+*/build/
+.gradle/
+*/.gradle/
+*.apk
+*.aab
+*.ap_
+
+# Ignore large files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Ignore IDE specific files
+.vscode/
+*.code-workspace
+
+# Ignore OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Ignore log files
+*.log
+logs/
+*.out
+
+# Ignore temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Ignore node_modules
+node_modules/
+*/node_modules/
+
+# Ignore pubspec.lock (except for application packages)
+/pubspec.lock
