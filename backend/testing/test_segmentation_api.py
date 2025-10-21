@@ -1,6 +1,6 @@
 """
 iAnctChinese 分词API测试
-2025-1-15 23:12:41 [Trae] 创建分词API测试文件
+2025-1-15 23:12:41 [lmx] 创建分词API测试文件
 """
 
 import pytest

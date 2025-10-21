@@ -1,5 +1,5 @@
 # iAnctChinese 测试Makefile
-# 2025-1-15 23:12:41 [Trae] 创建测试Makefile
+# 2025-1-15 23:12:41 [lmx] 创建测试Makefile
 
 # 默认目标
 .PHONY: help test test-unit test-api test-all coverage clean

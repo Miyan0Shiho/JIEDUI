@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 iAnctChinese 测试报告生成脚本
-2025-1-15 23:12:41 [Trae] 创建测试报告生成脚本
+2025-1-15 23:12:41 [lmx] 创建测试报告生成脚本
 """
 
 import os

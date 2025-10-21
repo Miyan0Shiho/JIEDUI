@@ -1,5 +1,5 @@
 # iAnctChinese 项目Makefile
-# 2025-1-15 23:12:41 [Trae] 创建项目Makefile
+# 2025-1-15 23:12:41 [lmx] 创建项目Makefile
 
 # 项目目录
 PROJECT_DIR := $(shell pwd)

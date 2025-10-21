@@ -1,6 +1,6 @@
 // safe_graph.dart
 // 实现一个安全的Graph包装类，用于避免空值检查操作符异常
-// 2025-1-15 23:12:41 [Trae] 创建SafeGraph类以解决空值检查问题
+// 2025-1-15 23:12:41 [lmx] 创建SafeGraph类以解决空值检查问题
 
 import 'package:graphview/GraphView.dart';
 import 'package:flutter/material.dart';

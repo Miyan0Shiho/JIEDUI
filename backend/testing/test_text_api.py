@@ -1,6 +1,6 @@
 """
 iAnctChinese 文本API测试
-2025-1-15 23:12:41 [Trae] 创建文本API测试文件
+2025-1-15 23:12:41 [lmx] 创建文本API测试文件
 """
 
 import pytest
