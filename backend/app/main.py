@@ -13,7 +13,7 @@ sys.path.insert(0, str(project_root))
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.v1 import annotation, segmentation, text
+from api.v1 import annotation, segmentation, text, knowledge_graph, auto_annotation
 
 app = FastAPI(
     title="iAnctChinese API",
@@ -32,6 +32,8 @@ app.add_middleware(
 app.include_router(text.router, prefix="/api/v1", tags=["text"])
 app.include_router(segmentation.router, prefix="/api/v1", tags=["segmentation"])
 app.include_router(annotation.router, prefix="/api/v1", tags=["annotation"])
+app.include_router(knowledge_graph.router, prefix="/api/v1", tags=["knowledge-graph"])
+app.include_router(auto_annotation.router, prefix="/api/v1", tags=["auto-annotation"])
 
 
 @app.get("/")

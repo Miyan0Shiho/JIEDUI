@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'auto_segment_screen.dart';
-import 'manual_annotation_screen.dart';
+import 'annotation_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -73,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.edit, color: Color(0xFF006400)),
-                  title: const Text('手动标注'),
+                  title: const Text('标注'),
                   selected: _selectedIndex == 2,
                   onTap: () {
                     setState(() => _selectedIndex = 2);
@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: const [
             _HomeContent(),
             AutoSegmentScreen(),
-            ManualAnnotationScreen(),
+            AnnotationScreen(),
           ],
         ),
       );

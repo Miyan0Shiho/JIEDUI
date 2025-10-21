@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
-import 'manual_annotation_screen.dart';
+import 'annotation_screen.dart';
 
 class AutoSegmentScreen extends StatefulWidget {
   const AutoSegmentScreen({super.key});
@@ -69,7 +69,7 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
     }
   }
 
-  void _importToManualAnnotation() {
+  void _importToAnnotation() {
     if (_segmentResult.isEmpty ||
         _segmentResult.contains('分词失败') ||
         _segmentResult.any((item) => item.startsWith('发生错误'))) {
@@ -83,7 +83,7 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
       context,
       MaterialPageRoute(
         builder: (context) =>
-            ManualAnnotationScreen(autoSegmentResult: _segmentResult),
+            AnnotationScreen(autoSegmentResult: _segmentResult),
       ),
     );
   }
@@ -124,22 +124,31 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
                   title: const Text('基于规则的分词'),
                   value: 'rule',
                   groupValue: _selectedMethod,
-                  onChanged: (value) =>
-                      setState(() => _selectedMethod = value!),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedMethod = value);
+                    }
+                  },
                 ),
                 RadioListTile<String>(
                   title: const Text('基于 jieba 的分词'),
                   value: 'jieba',
                   groupValue: _selectedMethod,
-                  onChanged: (value) =>
-                      setState(() => _selectedMethod = value!),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedMethod = value);
+                    }
+                  },
                 ),
                 RadioListTile<String>(
                   title: const Text('基于大模型的智能分词'),
                   value: 'model',
                   groupValue: _selectedMethod,
-                  onChanged: (value) =>
-                      setState(() => _selectedMethod = value!),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedMethod = value);
+                    }
+                  },
                 ),
               ],
             ),
@@ -193,11 +202,14 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton(
-                  onPressed: _importToManualAnnotation,
+                  onPressed: () {
+                    // 取消导入到标注，直接跳转到知识图谱页面
+                    Navigator.pushReplacementNamed(context, '/knowledgeGraph');
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF006400),
                   ),
-                  child: const Text('导入到手动标注'),
+                  child: const Text('取消'),
                 ),
               ],
             ),

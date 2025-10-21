@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:ianctchinese/screens/knowledge_graph_screen.dart';
 import 'package:path_provider/path_provider.dart';
 
 // 导入API服务
 import '../services/api_service.dart';
+// 导入知识图谱模型
+import '../models/knowledge_graph_model.dart';
 
 class ManualAnnotationScreen extends StatefulWidget {
   // 添加一个构造函数参数，用于接收自动分词结果
@@ -115,6 +118,74 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
         // 清除文本选择
         _textController.selection = const TextSelection.collapsed(offset: -1);
       });
+    }
+  }
+
+  Future<void> _importToKnowledgeGraph() async {
+    if (_annotations.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('没有标注结果可导入')),
+      );
+      return;
+    }
+
+    try {
+      // 显示加载状态
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('正在清除旧知识图谱数据...')),
+      );
+
+      // 清除之前的知识图谱数据
+      bool clearSuccess = await ApiService.clearAllKnowledgeGraphData();
+      if (!clearSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('清除旧知识图谱数据失败')),
+        );
+        return;
+      }
+
+      // 显示导入状态
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('正在导入到知识图谱...')),
+      );
+
+      // 导入每个标注项到知识图谱
+      int successCount = 0;
+      for (final annotation in _annotations) {
+        final node = KGNode(
+          id: '',
+          name: annotation['content'],
+          label: annotation['type'] == 'NER' ? annotation['tag'] : 'Term',
+          properties: {
+            'type': annotation['type'],
+            'tag': annotation['tag'],
+            'start': annotation['start'],
+            'end': annotation['end'],
+          },
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+
+        final createdNode = await ApiService.createNode(node);
+        if (createdNode != null) {
+          successCount++;
+        }
+      }
+
+      // 显示导入结果
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('成功导入 $successCount/${_annotations.length} 个标注到知识图谱')),
+      );
+
+      // 导航到知识图谱页面
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const KnowledgeGraphScreen()),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('导入知识图谱时发生错误: $e')),
+      );
     }
   }
 
@@ -372,12 +443,24 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
                     color: Color(0xFF333333),
                   ),
                 ),
-                Text(
-                  '总计: ${_annotations.length} 个',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Color(0xFF666666),
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      '总计: ${_annotations.length} 个',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF666666),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    ElevatedButton(
+                      onPressed: _importToKnowledgeGraph,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF006400), // 墨绿色背景
+                      ),
+                      child: const Text('导入知识图谱'),
+                    ),
+                  ],
                 ),
               ],
             ),

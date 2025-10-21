@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/environment_config.dart';
 import '../models/text_model.dart';
+import '../models/knowledge_graph_model.dart';
 import '../utils/logger.dart' as logger;
 
 class ApiService {
@@ -63,6 +64,30 @@ class ApiService {
         logger.error('获取文本详情时发生错误: $e');
         return null;
       }
+  }
+
+  static Future<List<Map<String, dynamic>>> performAutoAnnotation(String textId, String text) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/auto-annotation/perform'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'text_id': textId,
+          'text': text,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final List<dynamic> annotations = jsonDecode(response.body)['annotations'];
+        return annotations.cast<Map<String, dynamic>>();
+      } else {
+        logger.error('执行自动标注失败: ${response.statusCode}');
+        throw Exception('Failed to perform auto annotation: ${response.statusCode}');
+      }
+    } on Exception catch (e) {
+      logger.error('执行自动标注时发生错误: $e');
+      rethrow;
+    }
   }
 
   static Future<TextModel?> updateText(TextModel text) async {
@@ -164,5 +189,226 @@ class ApiService {
         logger.error('执行自动分词时发生错误: $e');
         return null;
       }
+  }
+
+  // 知识图谱相关API方法
+  static Future<KGNode?> createNode(KGNode node) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/knowledge-graph/nodes/'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(node.toJsonForCreate()),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return KGNode.fromJson(data);
+      } else {
+        logger.error('创建知识图谱节点失败: ${response.statusCode}');
+        return null;
+      }
+    } on Exception catch (e) {
+      logger.error('创建知识图谱节点时发生错误: $e');
+      return null;
+    }
+  }
+
+  static Future<KGNode?> getNode(String nodeId) async {
+    try {
+      final response = await http.get(Uri.parse('$_baseUrl/knowledge-graph/nodes/$nodeId/'));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return KGNode.fromJson(data);
+      } else {
+        logger.error('获取知识图谱节点失败: ${response.statusCode}');
+        return null;
+      }
+    } on Exception catch (e) {
+      logger.error('获取知识图谱节点时发生错误: $e');
+      return null;
+    }
+  }
+
+  static Future<List<KGNode>> getNodes({String? label, int skip = 0, int limit = 100}) async {
+    try {
+      final queryParameters = {
+        'skip': skip.toString(),
+        'limit': limit.toString(),
+        if (label != null) 'label': label,
+      };
+
+      final uri = Uri.parse('$_baseUrl/knowledge-graph/nodes/').replace(queryParameters: queryParameters);
+      final response = await http.get(uri);
+      
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+        return data.map((json) => KGNode.fromJson(json as Map<String, dynamic>)).toList();
+      } else {
+        logger.error('获取知识图谱节点列表失败: ${response.statusCode}');
+        return [];
+      }
+    } on Exception catch (e) {
+      logger.error('获取知识图谱节点列表时发生错误: $e');
+      return [];
+    }
+  }
+
+  static Future<KGNode?> updateNode(String nodeId, KGNode node) async {
+    try {
+      final response = await http.put(
+        Uri.parse('$_baseUrl/knowledge-graph/nodes/$nodeId/'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(node.toJson()),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return KGNode.fromJson(data);
+      } else {
+        logger.error('更新知识图谱节点失败: ${response.statusCode}');
+        return null;
+      }
+    } on Exception catch (e) {
+      logger.error('更新知识图谱节点时发生错误: $e');
+      return null;
+    }
+  }
+
+  static Future<bool> deleteNode(String nodeId) async {
+    try {
+      final response = await http.delete(Uri.parse('$_baseUrl/knowledge-graph/nodes/$nodeId/'));
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        logger.error('删除知识图谱节点失败: ${response.statusCode}');
+        return false;
+      }
+    } on Exception catch (e) {
+      logger.error('删除知识图谱节点时发生错误: $e');
+      return false;
+    }
+  }
+
+  static Future<KGRelationship?> createRelationship(KGRelationship relationship) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/knowledge-graph/relationships/'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(relationship.toJson()),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return KGRelationship.fromJson(data);
+      } else {
+        logger.error('创建知识图谱关系失败: ${response.statusCode}');
+        return null;
+      }
+    } on Exception catch (e) {
+      logger.error('创建知识图谱关系时发生错误: $e');
+      return null;
+    }
+  }
+
+  static Future<KGRelationship?> getRelationship(String relationshipId) async {
+    try {
+      final response = await http.get(Uri.parse('$_baseUrl/knowledge-graph/relationships/$relationshipId/'));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return KGRelationship.fromJson(data);
+      } else {
+        logger.error('获取知识图谱关系失败: ${response.statusCode}');
+        return null;
+      }
+    } on Exception catch (e) {
+      logger.error('获取知识图谱关系时发生错误: $e');
+      return null;
+    }
+  }
+
+  static Future<List<KGRelationship>> getRelationships({int skip = 0, int limit = 100}) async {
+    try {
+      final queryParameters = {
+        'skip': skip.toString(),
+        'limit': limit.toString(),
+      };
+
+      final uri = Uri.parse('$_baseUrl/knowledge-graph/relationships/').replace(queryParameters: queryParameters);
+      final response = await http.get(uri);
+      
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+        return data.map((json) => KGRelationship.fromJson(json as Map<String, dynamic>)).toList();
+      } else {
+        logger.error('获取知识图谱关系列表失败: ${response.statusCode}');
+        return [];
+      }
+    } on Exception catch (e) {
+      logger.error('获取知识图谱关系列表时发生错误: $e');
+      return [];
+    }
+  }
+
+  static Future<bool> deleteRelationship(String relationshipId) async {
+    try {
+      final response = await http.delete(Uri.parse('$_baseUrl/knowledge-graph/relationships/$relationshipId/'));
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        logger.error('删除知识图谱关系失败: ${response.statusCode}');
+        return false;
+      }
+    } on Exception catch (e) {
+      logger.error('删除知识图谱关系时发生错误: $e');
+      return false;
+    }
+  }
+
+  static Future<List<KGNode>> searchNodes(String query) async {
+    try {
+      final response = await http.get(Uri.parse('$_baseUrl/knowledge-graph/search?query=$query'));
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+        return data.map((json) => KGNode.fromJson(json as Map<String, dynamic>)).toList();
+      } else {
+        logger.error('搜索知识图谱节点失败: ${response.statusCode}');
+        return [];
+      }
+    } on Exception catch (e) {
+      logger.error('搜索知识图谱节点时发生错误: $e');
+      return [];
+    }
+  }
+
+  static Future<KGSubgraph?> getSubgraph(String nodeId, {int depth = 2}) async {
+    try {
+      final response = await http.get(Uri.parse('$_baseUrl/knowledge-graph/subgraph/$nodeId?depth=$depth'));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return KGSubgraph.fromJson(data);
+      } else {
+        logger.error('获取知识图谱子图失败: ${response.statusCode}');
+        return null;
+      }
+    } on Exception catch (e) {
+      logger.error('获取知识图谱子图时发生错误: $e');
+      return null;
+    }
+  }
+
+  // 添加清除所有知识图谱数据的方法
+  static Future<bool> clearAllKnowledgeGraphData() async {
+    try {
+      final response = await http.delete(Uri.parse('$_baseUrl/knowledge-graph/clear-all/'));
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        logger.error('清除知识图谱数据失败: ${response.statusCode}');
+        return false;
+      }
+    } on Exception catch (e) {
+      logger.error('清除知识图谱数据时发生错误: $e');
+      return false;
+    }
   }
 }
