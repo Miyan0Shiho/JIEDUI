@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
-import '../models/text_model.dart';
 import '../services/api_service.dart';
 import 'manual_annotation_screen.dart';
 
@@ -38,7 +35,7 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
     try {
       // 添加调试信息，显示当前API基础URL
       print('当前API基础URL: ${ApiService.baseUrl}');
-      
+
       String methodToSend;
       if (_selectedMethod == 'model') {
         methodToSend = 'model';
@@ -65,7 +62,6 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
       }
     } catch (e) {
       // 添加更详细的错误信息
-      print('分词过程中发生错误: $e');
       setState(() {
         _segmentResult = ['发生错误: $e'];
         _isLoading = false;
@@ -93,8 +89,7 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       backgroundColor: const Color(0xFFF5F5DC),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -123,44 +118,28 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            Row(
+            Column(
               children: [
-                Expanded(
-                  child: ListTile(
-                    title: const Text('基于规则的分词'),
-                    leading: Radio<String>(
-                      value: 'rule',
-                      groupValue: _selectedMethod,
-                      onChanged: (value) =>
-                          setState(() => _selectedMethod = value!),
-                    ),
-                  ),
+                RadioListTile<String>(
+                  title: const Text('基于规则的分词'),
+                  value: 'rule',
+                  groupValue: _selectedMethod,
+                  onChanged: (value) =>
+                      setState(() => _selectedMethod = value!),
                 ),
-                Expanded(
-                  child: ListTile(
-                    title: const Text('基于 jieba 的分词'),
-                    leading: Radio<String>(
-                      value: 'jieba',
-                      groupValue: _selectedMethod,
-                      onChanged: (value) =>
-                          setState(() => _selectedMethod = value!),
-                    ),
-                  ),
+                RadioListTile<String>(
+                  title: const Text('基于 jieba 的分词'),
+                  value: 'jieba',
+                  groupValue: _selectedMethod,
+                  onChanged: (value) =>
+                      setState(() => _selectedMethod = value!),
                 ),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: ListTile(
-                    title: const Text('基于大模型的智能分词'),
-                    leading: Radio<String>(
-                      value: 'model',
-                      groupValue: _selectedMethod,
-                      onChanged: (value) =>
-                          setState(() => _selectedMethod = value!),
-                    ),
-                  ),
+                RadioListTile<String>(
+                  title: const Text('基于大模型的智能分词'),
+                  value: 'model',
+                  groupValue: _selectedMethod,
+                  onChanged: (value) =>
+                      setState(() => _selectedMethod = value!),
                 ),
               ],
             ),
@@ -289,17 +268,15 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
                             Wrap(
                               spacing: 8.0,
                               runSpacing: 4.0,
-                              children: _segmentResult.map((word) {
-                                return Chip(
-                                  label: Text(word),
-                                  backgroundColor: const Color(0xFFDAA520),
-                                  labelStyle: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                );
-                              }).toList(),
+                              children: _segmentResult.map((word) => Chip(
+                                label: Text(word),
+                                backgroundColor: const Color(0xFFDAA520),
+                                labelStyle: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              )).toList(),
                             ),
                           ],
                         ),
@@ -332,5 +309,4 @@ class _AutoSegmentScreenState extends State<AutoSegmentScreen> {
         ),
       ),
     );
-  }
 }

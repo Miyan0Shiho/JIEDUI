@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
 import 'dart:convert';
-import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 // 导入API服务
 import '../services/api_service.dart';
 
 class ManualAnnotationScreen extends StatefulWidget {
   // 添加一个构造函数参数，用于接收自动分词结果
-  final List<String>? autoSegmentResult;
-  
   const ManualAnnotationScreen({super.key, this.autoSegmentResult});
+
+  final List<String>? autoSegmentResult;
 
   @override
   State<ManualAnnotationScreen> createState() => _ManualAnnotationScreenState();
@@ -19,7 +19,7 @@ class ManualAnnotationScreen extends StatefulWidget {
 
 class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
   final TextEditingController _textController = TextEditingController();
-  List<Map<String, dynamic>> _annotations = [];
+  final List<Map<String, dynamic>> _annotations = [];
   int _selectedStart = -1;
   int _selectedEnd = -1;
   String _customTag = '';
@@ -28,10 +28,11 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
   void initState() {
     super.initState();
     // 如果有传入自动分词结果，则初始化文本
-    if (widget.autoSegmentResult != null && widget.autoSegmentResult!.isNotEmpty) {
+    if (widget.autoSegmentResult != null &&
+        widget.autoSegmentResult!.isNotEmpty) {
       _initializeWithAutoSegmentResult();
     }
-    
+
     // 添加监听器来监听文本选择的变化
     _textController.addListener(_handleTextSelection);
   }
@@ -45,8 +46,9 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
 
   @override
   void dispose() {
-    _textController.removeListener(_handleTextSelection);
-    _textController.dispose();
+    _textController
+      ..removeListener(_handleTextSelection)
+      ..dispose();
     super.dispose();
   }
 
@@ -55,7 +57,8 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
     final textSelection = _textController.selection;
     if (textSelection.isValid && textSelection.start != textSelection.end) {
       // 只有当选择发生变化时才更新状态
-      if (_selectedStart != textSelection.start || _selectedEnd != textSelection.end) {
+      if (_selectedStart != textSelection.start ||
+          _selectedEnd != textSelection.end) {
         setState(() {
           _selectedStart = textSelection.start;
           _selectedEnd = textSelection.end;
@@ -78,7 +81,8 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
         _annotations.add({
           'start': _selectedStart,
           'end': _selectedEnd,
-          'content': _textController.text.substring(_selectedStart, _selectedEnd),
+          'content':
+              _textController.text.substring(_selectedStart, _selectedEnd),
           'type': type,
           'tag': tag,
         });
@@ -92,12 +96,15 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
   }
 
   void _addCustomAnnotation() {
-    if (_selectedStart >= 0 && _selectedEnd > _selectedStart && _customTag.isNotEmpty) {
+    if (_selectedStart >= 0 &&
+        _selectedEnd > _selectedStart &&
+        _customTag.isNotEmpty) {
       setState(() {
         _annotations.add({
           'start': _selectedStart,
           'end': _selectedEnd,
-          'content': _textController.text.substring(_selectedStart, _selectedEnd),
+          'content':
+              _textController.text.substring(_selectedStart, _selectedEnd),
           'type': 'Custom',
           'tag': _customTag,
         });
@@ -121,16 +128,18 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
   Future<void> _exportAnnotations() async {
     if (_annotations.isEmpty) {
       // 如果没有标注结果，显示提示
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('没有标注结果可导出')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('没有标注结果可导出')),
+        );
+      }
       return;
     }
 
     try {
       // 添加调试信息，显示当前API基础URL
-      print('当前API基础URL: ${ApiService.baseUrl}');
-      
+      debugPrint('当前API基础URL: ${ApiService.baseUrl}');
+
       // 构建导出数据
       final exportData = {
         'text': _textController.text,
@@ -143,30 +152,36 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
 
       // 获取文档目录
       final directory = await getApplicationDocumentsDirectory();
-      final filePath = '${directory.path}/annotations_${DateTime.now().millisecondsSinceEpoch}.json';
+      final filePath =
+          '${directory.path}/annotations_${DateTime.now().millisecondsSinceEpoch}.json';
 
       // 写入文件
       final file = File(filePath);
       await file.writeAsString(jsonString);
 
       // 显示成功消息
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('标注结果已导出到: $filePath')),
-      );
-    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('标注结果已导出到: $filePath')),
+        );
+      }
+    } catch (e, stackTrace) {
       // 添加更详细的错误信息
-      print('导出过程中发生错误: $e');
+      debugPrint('导出过程中发生错误: $e\nStack trace: $stackTrace');
       // 显示错误消息
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('导出失败: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('导出失败: $e')),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     // 构建待标注文本的显示内容
-    if (widget.autoSegmentResult != null && widget.autoSegmentResult!.isNotEmpty) {
+    if (widget.autoSegmentResult != null &&
+        widget.autoSegmentResult!.isNotEmpty) {
       // 只在初始时设置文本
       if (_textController.text.isEmpty) {
         _initializeWithAutoSegmentResult();
@@ -199,7 +214,7 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     height: 1.3,
-                    letterSpacing: 1.0,
+                    letterSpacing: 1,
                     color: Color(0xFF333333),
                   ),
                 ),
@@ -240,7 +255,7 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
+                  color: Colors.blue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: Colors.blue),
                 ),
@@ -260,7 +275,7 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 height: 1.3,
-                letterSpacing: 1.0,
+                letterSpacing: 1,
                 color: Color(0xFF333333),
               ),
             ),
@@ -320,7 +335,7 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 height: 1.3,
-                letterSpacing: 1.0,
+                letterSpacing: 1,
                 color: Color(0xFF333333),
               ),
             ),
@@ -353,7 +368,7 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     height: 1.3,
-                    letterSpacing: 1.0,
+                    letterSpacing: 1,
                     color: Color(0xFF333333),
                   ),
                 ),
@@ -392,14 +407,16 @@ class _ManualAnnotationScreenState extends State<ManualAnnotationScreen> {
                         final annotation = _annotations[index];
                         return Card(
                           margin: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                              horizontal: 10, vertical: 5,),
                           elevation: 2,
                           color: const Color(0xFFFFF8DC), // 玉米色卡片背景
                           child: ListTile(
                             title: Text('${annotation['content']}'),
-                            subtitle: Text('${annotation['type']}: ${annotation['tag']}'),
+                            subtitle: Text(
+                                '${annotation['type']}: ${annotation['tag']}',),
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete, color: Color(0xFFFF4500)),
+                              icon: const Icon(Icons.delete,
+                                  color: Color(0xFFFF4500),),
                               onPressed: () => _removeAnnotation(index),
                             ),
                           ),

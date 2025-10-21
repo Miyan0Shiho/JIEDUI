@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # iAnctChinese Flutter测试运行脚本
-# 2025-1-15 23:12:41 [Trae] 创建Flutter测试运行脚本
+
 
 # 设置脚本在遇到错误时立即退出
 set -e

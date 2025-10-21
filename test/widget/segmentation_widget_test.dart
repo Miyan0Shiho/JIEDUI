@@ -1,13 +1,12 @@
 // iAnctChinese Flutter分词界面widget测试
-// 2025-1-15 23:12:41 [Trae] 创建分词界面widget测试文件
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ianctchinese/main.dart';
 import 'package:ianctchinese/screens/auto_segment_screen.dart';
 
 void main() {
-  testWidgets('分词界面应该正确显示', (WidgetTester tester) async {
+  testWidgets('分词界面应该正确显示', (tester) async {
     // 构建分词界面
     await tester.pumpWidget(
       const MaterialApp(
@@ -24,7 +23,7 @@ void main() {
     expect(find.text('基于大模型的智能分词'), findsOneWidget);
   });
 
-  testWidgets('分词按钮点击应该触发分词操作', (WidgetTester tester) async {
+  testWidgets('分词按钮点击应该触发分词操作', (tester) async {
     // 构建分词界面
     await tester.pumpWidget(
       const MaterialApp(
@@ -41,7 +40,7 @@ void main() {
 
     // 点击分词按钮
     await tester.tap(find.widgetWithText(ElevatedButton, '执行分词'));
-    
+
     // 等待界面更新
     await tester.pumpAndSettle();
 

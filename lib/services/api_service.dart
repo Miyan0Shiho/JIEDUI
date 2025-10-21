@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../models/text_model.dart';
 import '../config/environment_config.dart';
+import '../models/text_model.dart';
+import '../utils/logger.dart' as logger;
 
 class ApiService {
   static final String _baseUrl = EnvironmentConfig.apiBaseUrl;
@@ -20,16 +21,16 @@ class ApiService {
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
+        final data = jsonDecode(response.body);
         return TextModel.fromJson(data);
       } else {
-        print('创建文本失败: ${response.statusCode}');
+        logger.error('创建文本失败: ${response.statusCode}');
         return null;
       }
-    } catch (e) {
-      print('创建文本时发生错误: $e');
-      return null;
-    }
+    } on Exception catch (e) {
+        logger.error('创建文本时发生错误: $e');
+        return null;
+      }
   }
 
   static Future<List<TextModel>> getTexts() async {
@@ -37,31 +38,31 @@ class ApiService {
       final response = await http.get(Uri.parse('$_baseUrl/texts'));
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => TextModel.fromJson(json)).toList();
+        return data.map((json) => TextModel.fromJson(json as Map<String, dynamic>)).toList();
       } else {
-        print('获取文本列表失败: ${response.statusCode}');
+        logger.error('获取文本列表失败: ${response.statusCode}');
         return [];
       }
-    } catch (e) {
-      print('获取文本列表时发生错误: $e');
-      return [];
-    }
+    } on Exception catch (e) {
+        logger.error('获取文本列表时发生错误: $e');
+        return [];
+      }
   }
 
   static Future<TextModel?> getText(String id) async {
     try {
       final response = await http.get(Uri.parse('$_baseUrl/texts/$id'));
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
+        final data = jsonDecode(response.body);
         return TextModel.fromJson(data);
       } else {
-        print('获取文本详情失败: ${response.statusCode}');
+        logger.error('获取文本详情失败: ${response.statusCode}');
         return null;
       }
-    } catch (e) {
-      print('获取文本详情时发生错误: $e');
-      return null;
-    }
+    } on Exception catch (e) {
+        logger.error('获取文本详情时发生错误: $e');
+        return null;
+      }
   }
 
   static Future<TextModel?> updateText(TextModel text) async {
@@ -73,16 +74,16 @@ class ApiService {
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
+        final data = jsonDecode(response.body);
         return TextModel.fromJson(data);
       } else {
-        print('更新文本失败: ${response.statusCode}');
+        logger.error('更新文本失败: ${response.statusCode}');
         return null;
       }
-    } catch (e) {
-      print('更新文本时发生错误: $e');
-      return null;
-    }
+    } on Exception catch (e) {
+        logger.error('更新文本时发生错误: $e');
+        return null;
+      }
   }
 
   static Future<bool> deleteText(String id) async {
@@ -91,13 +92,13 @@ class ApiService {
       if (response.statusCode == 200) {
         return true;
       } else {
-        print('删除文本失败: ${response.statusCode}');
+        logger.error('删除文本失败: ${response.statusCode}');
         return false;
       }
-    } catch (e) {
-      print('删除文本时发生错误: $e');
-      return false;
-    }
+    } on Exception catch (e) {
+        logger.error('删除文本时发生错误: $e');
+        return false;
+      }
   }
 
   static Future<Map<String, dynamic>?> performSegmentation({
@@ -121,13 +122,13 @@ class ApiService {
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       } else {
-        print('执行分词失败: ${response.statusCode}');
+        logger.error('执行分词失败: ${response.statusCode}');
         return null;
       }
-    } catch (e) {
-      print('执行分词时发生错误: $e');
-      return null;
-    }
+    } on Exception catch (e) {
+        logger.error('执行分词时发生错误: $e');
+        return null;
+      }
   }
 
   static Future<Map<String, dynamic>?> autoSegmentation({
@@ -137,7 +138,7 @@ class ApiService {
   }) async {
     try {
       // 根据前端界面的选项映射到后端API支持的方法
-      String methodToSend = method;
+      var methodToSend = method;
       if (method == 'rule') {
         methodToSend = 'rule_based';
       } else if (method == 'model') {
@@ -155,13 +156,13 @@ class ApiService {
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       } else {
-        print('执行自动分词失败: ${response.statusCode}');
-        print('响应内容: ${response.body}');
+        logger.error('执行自动分词失败: ${response.statusCode}');
+        logger.error('响应内容: ${response.body}');
         return null;
       }
-    } catch (e) {
-      print('执行自动分词时发生错误: $e');
-      return null;
-    }
+    } on Exception catch (e) {
+        logger.error('执行自动分词时发生错误: $e');
+        return null;
+      }
   }
 }

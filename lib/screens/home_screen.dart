@@ -13,203 +13,159 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('iAnctChinese 古汉语大模型自动标注平台'),
-        backgroundColor: const Color(0xFF8B0000),
-        foregroundColor: Colors.white,
-      ),
-      drawer: Drawer(
-        child: Container(
-          color: const Color(0xFFF5F5DC),
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              DrawerHeader(
-                decoration: const BoxDecoration(
-                  color: Color(0xFF8B0000),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    const Text(
-                      'iAnctChinese',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('iAnctChinese 古汉语大模型自动标注平台'),
+          backgroundColor: const Color(0xFF8B0000),
+          foregroundColor: Colors.white,
+        ),
+        drawer: Drawer(
+          child: Container(
+            color: const Color(0xFFF5F5DC),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                const DrawerHeader(
+                  decoration: BoxDecoration(
+                    color: Color(0xFF8B0000),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children:  [
+                      Text(
+                        'iAnctChinese',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      '古汉语大模型自动标注平台',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
+                      SizedBox(height: 5),
+                      Text(
+                        '古汉语大模型自动标注平台',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.home, color: Color(0xFF8B0000)),
-                title: const Text('首页'),
-                selected: _selectedIndex == 0,
-                onTap: () {
-                  setState(() => _selectedIndex = 0);
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.text_format, color: Color(0xFF8B0000)),
-                title: const Text('自动分词'),
-                selected: _selectedIndex == 1,
-                onTap: () {
-                  setState(() => _selectedIndex = 1);
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.edit, color: Color(0xFF006400)),
-                title: const Text('手动标注'),
-                selected: _selectedIndex == 2,
-                onTap: () {
-                  setState(() => _selectedIndex = 2);
-                  Navigator.pop(context);
-                },
-              ),
-            ],
+                ListTile(
+                  leading: const Icon(Icons.home, color:  Color(0xFF8B0000)),
+                  title: const Text('首页'),
+                  selected: _selectedIndex == 0,
+                  onTap: () {
+                    setState(() => _selectedIndex = 0);
+                    Navigator.pop(context);
+                  },
+                ),
+                ListTile(
+                  leading:
+                      const Icon(Icons.text_format, color: Color(0xFF8B0000)),
+                  title: const Text('自动分词'),
+                  selected: _selectedIndex == 1,
+                  onTap: () {
+                    setState(() => _selectedIndex = 1);
+                    Navigator.pop(context);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.edit, color: Color(0xFF006400)),
+                  title: const Text('手动标注'),
+                  selected: _selectedIndex == 2,
+                  onTap: () {
+                    setState(() => _selectedIndex = 2);
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: const [
-          _HomeContent(),
-          AutoSegmentScreen(),
-          ManualAnnotationScreen(),
-        ],
-      ),
-    );
-  }
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: const [
+            _HomeContent(),
+            AutoSegmentScreen(),
+            ManualAnnotationScreen(),
+          ],
+        ),
+      );
 }
 
 class _HomeContent extends StatelessWidget {
   const _HomeContent();
 
   @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Color(0xFFF5F5DC),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '欢迎使用 iAnctChinese 古汉语大模型自动标注平台',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                height: 1.3,
-                letterSpacing: 1.0,
-                color: Color(0xFF333333),
+  Widget build(BuildContext context) => const Scaffold(
+        backgroundColor: Color(0xFFF5F5DC),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '欢迎使用 iAnctChinese 古汉语大模型自动标注平台',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  height: 1.3,
+                  letterSpacing: 1.0,
+                  color: Color(0xFF333333),
+                ),
               ),
-            ),
-            SizedBox(height: 20),
-            Text(
-              '本平台提供以下核心功能：',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                height: 1.3,
-                letterSpacing: 1.0,
-                color: Color(0xFF333333),
+              SizedBox(height: 20),
+              Text(
+                '平台简介：',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  height: 1.3,
+                  letterSpacing: 1.0,
+                  color: Color(0xFF333333),
+                ),
               ),
-            ),
-            SizedBox(height: 15),
-            Text(
-              '• 自动分词：基于预训练模型的中文分词',
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.6,
-                letterSpacing: 0.5,
-                color: Color(0xFF666666),
+              SizedBox(height: 10),
+              Text(
+                'iAnctChinese是一个基于大语言模型的古汉语自动标注平台'
+                '旨在为古汉语研究者和爱好者提供便捷的文本处理工具。'
+                '平台支持自动分词、词性标注、命名实体识别等功能，'
+                '帮助用户快速处理古汉语文本，提高研究效率。',
+                style: TextStyle(
+                  fontSize: 16,
+                  height: 1.6,
+                  letterSpacing: 0.5,
+                  color: Color(0xFF666666),
+                ),
               ),
-            ),
-            Text(
-              '• 手动标注：人工校对分词结果',
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.6,
-                letterSpacing: 0.5,
-                color: Color(0xFF666666),
+              SizedBox(height: 20),
+              Text(
+                '主要功能：',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  height: 1.3,
+                  letterSpacing: 1.0,
+                  color: Color(0xFF333333),
+                ),
               ),
-            ),
-            Text(
-              '• 大模型标注：利用大语言模型进行文本处理',
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.6,
-                letterSpacing: 0.5,
-                color: Color(0xFF666666),
+              SizedBox(height: 10),
+              Text(
+                '• 自动分词：支持基于规则、jieba 和大模型的三种分词方法\n'
+                '• 手动标注：提供可视化界面进行文本标注\n'
+                '• 标注导出：支持将标注结果导出为 JSON 格式\n'
+                '• 大模型支持：集成先进的大语言模型进行智能处理',
+                style: TextStyle(
+                  fontSize: 16,
+                  height: 1.6,
+                  letterSpacing: 0.5,
+                  color: Color(0xFF666666),
+                ),
               ),
-            ),
-            SizedBox(height: 30),
-            Text(
-              '使用指南：',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                height: 1.3,
-                letterSpacing: 1.0,
-                color: Color(0xFF333333),
-              ),
-            ),
-            SizedBox(height: 15),
-            Text(
-              '1. 选择左侧导航栏的“自动分词”功能\n'
-              '2. 输入古汉语文本并选择分词方法\n'
-              '3. 查看分词结果并进行手动调整\n'
-              '4. 使用“导入到手动标注”功能将分词结果导入\n'
-              '5. 在手动标注界面进行详细标注\n'
-              '6. 导出标注结果用于后续分析',
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.8,
-                letterSpacing: 0.5,
-                color: Color(0xFF666666),
-              ),
-            ),
-            SizedBox(height: 30),
-            Text(
-              '技术特点：',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                height: 1.3,
-                letterSpacing: 1.0,
-                color: Color(0xFF333333),
-              ),
-            ),
-            SizedBox(height: 15),
-            Text(
-              '• 多种分词算法：规则、jieba 和大模型分词\n'
-              '• 可视化标注界面：直观易用的手动标注工具\n'
-              '• 灵活的标注类型：支持词性标注和命名实体识别\n'
-              '• 结果导出功能：支持 JSON 格式导出标注结果',
-              style: TextStyle(
-                fontSize: 16,
-                height: 1.6,
-                letterSpacing: 0.5,
-                color: Color(0xFF666666),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
-  }
+      );
 }
